@@ -1,0 +1,64 @@
+version: "3.9"
+
+# Three INDEPENDENT Redis instances. They know nothing about each other.
+# All distribution/routing logic lives in our Python client (src/cluster.py).
+# This is intentional -- we are building the distributed layer, not using
+# Redis's own cluster mode.
+
+services:
+  redis-node-1:
+    image: redis:7-alpine
+    container_name: cache-node-1
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - node1-data:/data
+    networks:
+      - cache-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 5
+
+  redis-node-2:
+    image: redis:7-alpine
+    container_name: cache-node-2
+    ports:
+      - "6380:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - node2-data:/data
+    networks:
+      - cache-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 5
+
+  redis-node-3:
+    image: redis:7-alpine
+    container_name: cache-node-3
+    ports:
+      - "6381:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - node3-data:/data
+    networks:
+      - cache-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 1s
+      retries: 5
+
+networks:
+  cache-net:
+    driver: bridge
+
+volumes:
+  node1-data:
+  node2-data:
+  node3-data:
